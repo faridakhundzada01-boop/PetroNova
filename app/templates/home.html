@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">{% endblock %}
+
+{% block hero %}
+<div class="scroll-bar" id="scroll-bar"></div>
+
+<!-- 1 · intro -->
+<!-- two-stage scroll hero (620vh runway, picture pinned):
+     0-45%  pumpjack downstroke · 45-95%  camera dives down the wellbore · 95-100%  fade into the page.
+     The five "how it works" steps play on the right while it scrolls (12%-93%).
+     Frames + manifest.json are pre-built in static/frames/ -->
+<section class="h-hero" id="hero" data-frames="{{ url_for('static', filename='frames/') }}">
+  <div class="h-pin" style="background-image:url('{{ url_for('static', filename='frames/frame_0001.webp') }}')">
+    <canvas class="h-hero-bg" id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="h-shade" id="hero-shade" aria-hidden="true"></div>
+
+    <div class="h-surface" id="hero-surface">
+      <div class="wrap h-hero-in">
+        <div class="eyebrow br on-ink" data-i18n="h_eyebrow"></div>
+        <h1 class="h-title">
+          <span class="line"><span data-i18n="h_t1"></span></span>
+          <span class="line"><span class="mark" data-i18n="h_t2"></span></span>
+        </h1>
+        <p class="h-lead" data-i18n="h_sub"></p>
+        <div class="h-cta">
+          <a class="btn primary" href="#numbers" id="hero-go"><span data-i18n="h_cta_dash"></span><span class="arr">↓</span></a>
+          <a class="btn light" href="/overview"><span data-i18n="h_cta_open"></span><span class="arr">→</span></a>
+        </div>
+      </div>
+      <div class="wrap h-facts">
+        <div class="fact"><div class="v" id="f-wells">10</div><div class="l" data-i18n="h_f_wells"></div></div>
+        <div class="fact"><div class="v" id="f-days">273</div><div class="l" data-i18n="h_f_days"></div></div>
+        <div class="fact"><div class="v" id="f-shut">—</div><div class="l" data-i18n="h_f_shut"></div></div>
+        <div class="fact"><div class="v">57</div><div class="l" data-i18n="h_f_checks"></div></div>
+      </div>
+    </div>
+
+    <!-- how it works: the five steps play over the animation (right side) -->
+    <aside class="h-story" id="hero-story" aria-label="How PetroNova works">
+      <div class="hs-head"><span class="sq"></span><span data-i18n="h_how_eyebrow"></span></div>
+      <div class="hs-steps">
+        {% for i in range(1, 6) %}
+        <article class="step" data-step="{{ i - 1 }}">
+          <div class="step-num">0{{ i }} <span>/ 05</span></div>
+          <h3 data-i18n="h_s{{ i }}_title"></h3>
+          <p data-i18n="h_s{{ i }}_text"></p>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="stage">
+        <canvas id="story-canvas" aria-label="Animated explanation of the PetroNova workflow"></canvas>
+        <div class="stage-cap"><span class="sq"></span><span id="stage-cap"></span></div>
+        <div class="stage-ticks" id="stage-ticks"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </aside>
+
+    <!-- subsurface HUD: layer label next to the wellbore + TVD gauge on the right -->
+    <div class="h-layers" id="hero-layers" aria-hidden="true">
+      <div class="h-layer" data-layer="soil"><span class="sq"></span><span data-i18n="h_l_soil"></span></div>
+      <div class="h-layer" data-layer="shale"><span class="sq"></span><span data-i18n="h_l_shale"></span></div>
+      <div class="h-layer" data-layer="sand"><span class="sq"></span><span data-i18n="h_l_sand"></span></div>
+      <div class="h-layer target" data-layer="res"><span class="sq"></span><span><span data-i18n="h_l_res"></span><small data-i18n="h_l_res_note"></small></span></div>
+    </div>
+    <div class="h-gauge" id="hero-gauge" aria-hidden="true">
+      <div class="g-head">TVD</div>
+      <div class="g-track"><i class="g-fill" id="hero-gfill"></i><span class="g-dot" id="hero-gdot"></span>
+        <span class="g-tick" style="top:0%"><b>0</b></span><span class="g-tick" style="top:33.9%"><b>1000</b></span>
+        <span class="g-tick" style="top:67.8%"><b>2000</b></span><span class="g-tick" style="top:100%"><b>2950</b></span></div>
+      <div class="g-val"><b id="hero-depth">0</b> m</div>
+    </div>
+
+    <div class="h-fade" id="hero-fade" aria-hidden="true"></div>
+    <div class="h-stroke" aria-hidden="true"><i id="hero-prog"></i></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block main %}
+<!-- 4 · live numbers -->
+<section class="numbers" id="numbers">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow br on-ink" data-i18n="h_num_eyebrow"></div>
+      <h2 class="h2"><span data-i18n="h_num_title"></span> <span class="num-date" id="n-date"></span></h2>
+    </div>
+    <div class="num-grid">
+      <div class="num reveal"><div class="tag"><span class="sq" style="background:var(--oil)"></span><span data-i18n="k_field_oil"></span></div><div class="big"><span data-count id="n-oil">—</span><small data-i18n="stbd_oil"></small></div></div>
+      <div class="num reveal"><div class="tag"><span class="sq"></span><span data-i18n="k_cum"></span></div><div class="big"><span data-count id="n-cum">—</span><small id="n-cum-u">Mstb</small></div></div>
+      <div class="num reveal"><div class="tag"><span class="sq"></span><span data-i18n="h_n_flag"></span></div><div class="big"><span data-count id="n-flag">—</span><small data-i18n="h_n_wells"></small></div></div>
+      <div class="num reveal"><div class="tag"><span class="sq"></span><span data-i18n="h_n_perm"></span></div><div class="big"><span data-count id="n-perm">—</span><small>mD</small></div></div>
+    </div>
+    <p class="num-note reveal" data-i18n="h_num_note"></p>
+  </div>
+</section>
+
+<!-- 5 · modules -->
+<section class="modules">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow br" data-i18n="h_mod_eyebrow"></div>
+      <h2 class="h2" data-i18n="h_mod_title"></h2>
+    </div>
+    <div class="mod-grid">
+      {% for p in ['overview', 'data', 'sensors', 'vfm', 'whatif', 'pta', 'well', 'export'] %}
+      <a class="mod reveal" href="/{{ p }}">
+        <span class="mod-n">0{{ loop.index }}</span>
+        <span class="mod-ic" data-icon="{{ p }}"></span>
+        <span class="mod-t" data-i18n="p_{{ p }}"></span>
+        <span class="mod-s" data-i18n="s_{{ p }}"></span>
+        <span class="mod-go">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6 · model results: validation (one exam) + physics checks -->
+<section class="model" id="model">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow br" data-i18n="h_acc_eyebrow"></div>
+      <h2 class="h2" data-i18n="h_acc_title"></h2>
+      <p class="sec-sub" data-i18n="h_acc_sub"></p>
+    </div>
+    <div class="acc-grid">
+      <div class="acc reveal" style="--nc:var(--sage)"><div class="tag"><span class="sq"></span><span data-i18n="oil"></span> · <span data-i18n="h_acc_err"></span></div><div class="big"><span id="acc-oil">—</span><small>%</small></div></div>
+      <div class="acc reveal" style="--nc:#6FB4FF"><div class="tag"><span class="sq"></span><span data-i18n="water"></span> · <span data-i18n="h_acc_err"></span></div><div class="big"><span id="acc-water">—</span><small>%</small></div></div>
+      <div class="acc reveal" style="--nc:var(--coral)"><div class="tag"><span class="sq"></span><span data-i18n="gas"></span> · <span data-i18n="h_acc_err"></span></div><div class="big"><span id="acc-gas">—</span><small>%</small></div></div>
+    </div>
+    <div class="model-grid">
+      <div class="panel reveal">
+        <div class="panel-h"><h3 data-i18n="validation"></h3><span data-i18n="validation_sub"></span></div>
+        <div class="exam"><span class="sq"></span><span data-i18n="h_acc_exam"></span></div>
+        <table class="vt" id="val-table"></table>
+        <div class="how" id="val-how"></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-h"><h3 data-i18n="physics"></h3><span data-i18n="physics_sub"></span></div>
+        <div class="exam"><span class="sq"></span><span data-i18n="liftcut"></span></div>
+        <div id="liftcut-chart" style="height:280px"></div>
+        <div class="pk" id="normal-kv"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/pages/hero-scrub.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>{% endblock %}

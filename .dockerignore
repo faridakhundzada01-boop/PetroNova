@@ -1,0 +1,16 @@
+# not needed at run time (the app uses work/hf_clean.parquet)
+Dataset/high_freq_data.csv
+Dataset/high_freq_data.zip
+.git
+.claude
+uploads
+test_packs
+test_VFM_PTA
+__pycache__
+*.pyc
+outputs
+*.pptx
+*.ipynb
+
+# secrets: set ANTHROPIC_API_KEY on the host instead
+.env
